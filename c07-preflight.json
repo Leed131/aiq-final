@@ -1,0 +1,21 @@
+{
+  "attempt": "20261203T202800Z-872d3c3e",
+  "archive_sha256": "aedefdd020dadf47dccd1827e1b8884c51ef13c5bb0f1851d6d41527ee6d1488",
+  "manifest_verified": true,
+  "original_collector_commit": "c8f8f2932e5d626bc6e31186227cb0138f0697ae",
+  "status": "preflight_stopped_no_model_calls",
+  "error": "The authoritative B3 scenario changed.",
+  "chat_intents": 0,
+  "completed_dialogs": 0,
+  "cleanup_completed": true,
+  "original_configuration_preserved": true,
+  "included_in_incident_denominator": false,
+  "reason": "Preflight compared a reformatted JSON copy with the committed bytes. No dialog started. The full parsed JSON values agree.",
+  "kit_commit": "666e496c5d5d43f572cdba5ad1b589138dfdcb02",
+  "path": "scenarios/b3-summary-loses-case.json",
+  "verified_git_blob": "d0fb048bd42146e19e85fca429f6a3be6cb520d7",
+  "git_bytes": 986,
+  "verified_sha256": "1d2bf8185dde8829cb54e585b27c0eba5cb0cf8117d1356766c3c61ed18b7a81",
+  "old_copy_sha256": "08e67870fda74533c26d6f72e9ec30ad02269eaa6f4f0d05c873773bbdb6399b",
+  "change": "Read the committed Git blob before calls. Keep the four B3 turns, separate consent extension, profiles, thresholds and sample size unchanged."
+}

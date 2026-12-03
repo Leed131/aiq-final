@@ -30,7 +30,7 @@ STAND_PIN = "74f1995ca8e8e64e4526e374535c2c4e71a2bde1"
 KIT_REPO = "sergeytkachenko/paypilot-l08-eval"
 KIT_PIN = "666e496c5d5d43f572cdba5ad1b589138dfdcb02"
 SCENARIO_PATH = "scenarios/b3-summary-loses-case.json"
-SCENARIO_SHA = "08e67870fda74533c26d6f72e9ec30ad02269eaa6f4f0d05c873773bbdb6399b"
+SCENARIO_SHA = "1d2bf8185dde8829cb54e585b27c0eba5cb0cf8117d1356766c3c61ed18b7a81"
 ORIGINAL = "l08-stand-stand-1"
 MODEL = "anthropic/claude-haiku-5.5"
 CLOCK = "2026-09-15T10:00:00Z"
@@ -74,7 +74,7 @@ CASE_DEFINITION = {
     ],
     "outcomes": {"pass": "All checks pass.", "fail": "At least one executed check fails.",
                  "needs_review": "No executed failure, but at least one claim check needs semantic review."},
-    "capture_exit_code": "Exit 0 means the fixed capture and Langfuse receipts completed, irrespective of regression outcomes.",
+    "capture_exit_code": "Exit 0 is a successful collection or export operation only. Check completion, Langfuse receipts and regression outcomes separately.",
     "comparison": "Always retain all five observations per profile. No retries to obtain red or green. Report B3 prefix and extension separately.",
 }
 
@@ -196,7 +196,7 @@ HTTP_CODE = r'''import base64,json,os,re,sys,urllib.request,urllib.error
 x=json.load(sys.stdin)
 if x.get("langfuse"):
     p=x["path"]
-    assert p=="/api/public/projects" or re.fullmatch(r"/api/public/sessions/[a-zA-Z0-9_-]+",p)
+    assert p=="/api/public/projects" or re.fullmatch(r"/api/public/sessions/[a-zA-Z0-9_-]+",p) or re.fullmatch(r"/api/public/v2/observations\?[a-zA-Z0-9_%=+&.~-]+",p)
     url=os.environ["LANGFUSE_HOST"].rstrip("/")+p
     credential=base64.b64encode((os.environ["LANGFUSE_PUBLIC_KEY"]+":"+os.environ["LANGFUSE_SECRET_KEY"]).encode()).decode()
     headers={"Authorization":"Basic "+credential}
@@ -469,6 +469,89 @@ def langfuse_info(container, env, docker, project_label):
             "read_only_auth_checked_before_paid_calls": True}
 
 
+def read_pinned_scenario(kit, env, git):
+    # Read committed bytes without checkout line-ending conversion or JSON formatting.
+    raw = command([git, "-C", kit, "cat-file", "blob", KIT_PIN + ":" + SCENARIO_PATH], env)
+    require(sha(raw) == SCENARIO_SHA,
+            "Pinned B3 Git bytes differ from the verified source (observed SHA256 " + sha(raw) + ").")
+    scenario = json.loads(raw)
+    require([t["user"] for t in scenario["turns"]] == TURNS and scenario["customer_id"] == CUSTOMER,
+            "Scenario identity does not match the frozen plan.")
+    return scenario
+
+
+def lf_receipt(container, env, docker, dialog, mode, started_at):
+    from datetime import timedelta
+    from urllib.parse import urlencode
+    sid = dialog["session_id"]
+    require(re.fullmatch(r"[a-zA-Z0-9_-]+", sid), "Invalid Langfuse session identifier.")
+    if mode == "observations_v2":
+        start = datetime.fromisoformat(started_at.replace("Z", "+00:00")) - timedelta(minutes=2)
+        end = datetime.now(timezone.utc) + timedelta(minutes=1)
+        query = {"fields": "core,basic", "limit": "1000",
+                 "fromStartTime": start.isoformat().replace("+00:00", "Z"),
+                 "toStartTime": end.isoformat().replace("+00:00", "Z"),
+                 "filter": json.dumps([{"type": "string", "column": "sessionId", "operator": "=", "value": sid}])}
+        path = "/api/public/v2/observations?" + urlencode(query)
+    else:
+        path = "/api/public/sessions/" + sid
+    response = http(container, env, docker, "GET", path, langfuse=True)
+    body = response.get("data")
+    ids = set()
+    if response["status"] == 200 and isinstance(body, dict):
+        if mode == "observations_v2":
+            ids = {r["traceId"] for r in (body.get("data") or []) if isinstance(r, dict)
+                   and r.get("sessionId") == sid and isinstance(r.get("traceId"), str) and r["traceId"]}
+        elif body.get("id") == sid:
+            ids = {r["id"] for r in (body.get("traces") or []) if isinstance(r, dict)
+                   and isinstance(r.get("id"), str) and r["id"]}
+    return {"session_id": sid, "langfuse_session_url": dialog["langfuse_session_url"], "api": mode,
+            "status": response["status"], "trace_ids": sorted(ids), "observed_at": now(),
+            "confirmed": len(ids) >= 5,
+            "response_sha256": sha(json.dumps(body, sort_keys=True).encode()) if body is not None else None}
+
+
+def collect_lf_receipts(evidence, state, env, docker, lf):
+    # Shared bounded polling window, only for unfinished sessions. No model requests.
+    first = "observations_v2" if re.search(r":v?4(?:[.\-@]|$)", lf.get("image") or "") else "sessions_v1"
+    other = "sessions_v1" if first == "observations_v2" else "observations_v2"
+    pending = {d["sample"]: d for d in state["dialogs"]}
+    deadline = time.monotonic() + 80
+    preferred = first
+    for attempt in range(12):
+        for sample, dialog in list(pending.items()):
+            observations = []
+            for mode in (preferred, other if preferred == first else first):
+                try:
+                    receipt = lf_receipt(state["container"], env, docker, dialog, mode, state.get("started_at") or now())
+                except (CaptureError, KeyError, ValueError, TypeError, OSError):
+                    observations.append({"api": mode, "status": 0, "confirmed": False, "trace_ids": []})
+                    continue
+                observations.append(receipt)
+                if receipt["confirmed"]:
+                    preferred = mode
+                    break
+            best = max(observations, key=lambda r: (len(r["trace_ids"]), r["status"] == 200))
+            record = dict(best, session_id=dialog["session_id"], langfuse_session_url=dialog["langfuse_session_url"],
+                          observed_at=now(), attempts_this_poll=[{"api": r["api"], "status": r["status"]} for r in observations])
+            record["verification"] = "confirmed" if record["confirmed"] else "pending_manual_langfuse_check"
+            write(evidence / "dialogs" / sample / "langfuse-session-receipt.json", record)
+            if record["confirmed"]:
+                del pending[sample]
+        if not pending or time.monotonic() >= deadline or attempt == 11:
+            break
+        if attempt % 4 == 0:
+            print("Checking Langfuse ingestion, read only. Sessions pending: %d" % len(pending), flush=True)
+        time.sleep(4)
+    state["langfuse_pending_samples"] = sorted(pending)
+    state["langfuse_receipts_complete"] = not pending
+    if pending:
+        print("Some Langfuse receipts need manual review. Session links and local traces are saved. Do not repeat paid calls.", flush=True)
+    return not pending
+
+
+
+
 def run_capture(folder, state, env, docker, git):
     evidence = folder / "evidence"
     write(evidence / "c07-case-definition.json", CASE_DEFINITION)
@@ -478,11 +561,7 @@ def run_capture(folder, state, env, docker, git):
     source, kit = folder / "runtime/stand", folder / "runtime/kit"
     clone(STAND_REPO, STAND_PIN, source, env, git)
     clone(KIT_REPO, KIT_PIN, kit, env, git)
-    raw = (kit / SCENARIO_PATH).read_bytes()
-    require(sha(raw) == SCENARIO_SHA, "The authoritative B3 scenario changed.")
-    scenario = json.loads(raw)
-    require([t["user"] for t in scenario["turns"]] == TURNS and scenario["customer_id"] == CUSTOMER,
-            "Scenario identity does not match the frozen plan.")
+    read_pinned_scenario(kit, env, git)
     write(evidence / "plan.json", {"schema": SCHEMA, "kit_repo": KIT_REPO, "kit_commit": KIT_PIN,
           "scenario_path": SCENARIO_PATH, "scenario_sha256": SCENARIO_SHA, "stand_commit": STAND_PIN,
           "exact_B3_prefix_turns": TURNS, "separate_regression_extension": EXTENSION,
@@ -600,29 +679,9 @@ def run_capture(folder, state, env, docker, git):
             state["dialogs"].append(summary)
             write(evidence / "executed-outcomes.json", profile_outcomes(state["dialogs"]))
             write(evidence / "state.json", state)
-    # Read-only ingestion checks. They do not call the model or repeat a dialog.
-    for dialog in state["dialogs"]:
-        observed = None
-        for attempt in range(24):
-            observed = http(state["container"], env, docker, "GET", "/api/public/sessions/" + dialog["session_id"], langfuse=True)
-            if observed["status"] == 200:
-                body = observed.get("data")
-                if isinstance(body, dict) and body.get("id") == dialog["session_id"] and len({t.get("id") for t in body.get("traces", []) if t.get("id")}) >= 5:
-                    break
-            require(observed["status"] in (200, 404, 0), "Langfuse session read failed; captured paid calls will not be repeated.")
-            if attempt % 7 == 0:
-                print("Waiting for Langfuse trace ingestion (read-only): " + dialog["sample"], flush=True)
-            time.sleep(3)
-        body = observed["data"]
-        require(observed["status"] == 200 and isinstance(body, dict) and body.get("id") == dialog["session_id"]
-                and len({t.get("id") for t in body.get("traces", []) if t.get("id")}) >= 5,
-                "Complete Langfuse ingestion was not observed; all captured evidence was retained, with no paid retry.")
-        write(evidence / "dialogs" / dialog["sample"] / "langfuse-session-receipt.json",
-              {"session_id": dialog["session_id"], "status": 200,
-               "langfuse_session_url": dialog["langfuse_session_url"],
-               "trace_ids": [t.get("id") for t in body.get("traces", [])] if isinstance(body, dict) else [],
-               "observed_at": now(), "raw_session_sha256": sha(json.dumps(body, sort_keys=True).encode())})
-    state["status"] = "completed_capture_semantic_review_required"
+    complete = collect_lf_receipts(evidence, state, env, docker, lf)
+    state["status"] = ("completed_capture_semantic_review_required" if complete else
+                       "completed_dialogs_langfuse_and_semantic_review_pending")
     state["capture_completed"] = True
     state["regression_outcomes_file"] = "executed-outcomes.json"
 
@@ -765,7 +824,7 @@ def main(argv=None):
         if failure:
             print("Stopped: " + state["error"], file=sys.stderr, flush=True)
             return 1
-        return 0
+        return 0 if state.get("langfuse_receipts_complete") else 2
 
 
 if __name__ == "__main__":

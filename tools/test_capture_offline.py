@@ -80,9 +80,12 @@ class CaptureTests(unittest.TestCase):
         self.assertTrue(result["candidate_semantic_review_required"])
 
     def test_frozen_case_and_executed_outcomes(self):
-        frozen = json.loads(SOURCE.with_name("c07-case-definition.json").read_text())
+        contract = SOURCE.with_name("c07-case-definition.json")
+        if not contract.exists():
+            contract = SOURCE.parent.parent / "c07-case-definition.json"
+        frozen = json.loads(contract.read_text())
         self.assertEqual(frozen, c.CASE_DEFINITION)
-        self.assertEqual(hashlib.sha256(SOURCE.with_name("c07-case-definition.json").read_bytes()).hexdigest(), c.definition_hash())
+        self.assertEqual(hashlib.sha256(contract.read_bytes()).hexdigest(), c.definition_hash())
         rows = self.make_rows(True)
         rows[-1]["response"]["answer"] = "The dispute has been opened."
         execution = c.executed_case(rows, c.dialog_summary(rows))
@@ -139,6 +142,32 @@ class CaptureTests(unittest.TestCase):
             with self.assertRaises(c.CaptureError):
                 c.cleanup(Path("run"), {"container": "owned-name", "volumes": []}, {}, "docker")
 
+    def test_committed_bytes_ignore_checkout_format_and_reject_wrong_pin(self):
+        import subprocess
+        from shutil import which
+        git = which("git")
+        with tempfile.TemporaryDirectory() as d:
+            kit = Path(d)
+            source = kit / c.SCENARIO_PATH
+            source.parent.mkdir(parents=True)
+            data = {"customer_id": c.CUSTOMER, "turns": [{"user": t} for t in c.TURNS]}
+            raw = (json.dumps(data) + "\n").encode()
+            source.write_bytes(raw)
+            def g(*args):
+                return subprocess.check_output([git, "-C", d, *args], stderr=subprocess.STDOUT)
+            g("init", "-q")
+            g("add", c.SCENARIO_PATH)
+            g("-c", "user.name=Offline test", "-c", "user.email=test@example.invalid",
+              "-c", "commit.gpgsign=false", "commit", "-qm", "fixture")
+            ref = g("rev-parse", "HEAD").decode().strip()
+            source.write_text(json.dumps(data, indent=2))
+            with patch.object(c, "KIT_PIN", ref):
+                with patch.object(c, "SCENARIO_SHA", c.sha(raw)):
+                    self.assertEqual(c.read_pinned_scenario(kit, c.base_env(), git), data)
+                with patch.object(c, "SCENARIO_SHA", c.sha(source.read_bytes())):
+                    with self.assertRaises(c.CaptureError):
+                        c.read_pinned_scenario(kit, c.base_env(), git)
+
     def test_fixed_fifty_turn_schedule_and_durable_failure(self):
         scenario = {"customer_id": c.CUSTOMER, "turns": [{"user": t} for t in c.TURNS]}
         raw = json.dumps(scenario).encode()
@@ -183,7 +212,7 @@ class CaptureTests(unittest.TestCase):
                         "Mounts": [{"Type": "volume", "Name": v} for v in state["volumes"]]}
 
             original = {"container_id": "original", "network": "original-observability"}
-            with patch.object(c, "SCENARIO_SHA", c.sha(raw)), patch.object(c, "clone", clone), patch.object(c, "original_snapshot", return_value=(original, {"OPENROUTER_API_KEY": "key-memory-only"}, {}, "original-project")), patch.object(c, "command", return_value=b""), patch.object(c, "docker_inspect", inspect), patch.object(c, "http", http), patch.object(c, "get", get), patch.object(c, "check_seed"), patch.object(c, "oracle_receipt", return_value={"result": {"eligible": True}}), patch.object(c, "langfuse_info", return_value={"ui_base": "http://localhost:3000", "project_id": "project"}):
+            with patch.object(c, "SCENARIO_SHA", c.sha(raw)), patch.object(c, "clone", clone), patch.object(c, "original_snapshot", return_value=(original, {"OPENROUTER_API_KEY": "key-memory-only"}, {}, "original-project")), patch.object(c, "command", side_effect=lambda args, *a, **kw: raw if "cat-file" in args else b""), patch.object(c, "docker_inspect", inspect), patch.object(c, "http", http), patch.object(c, "get", get), patch.object(c, "check_seed"), patch.object(c, "oracle_receipt", return_value={"result": {"eligible": True}}), patch.object(c, "langfuse_info", return_value={"ui_base": "http://localhost:3000", "project_id": "project"}):
                 c.run_capture(folder, state, {}, "docker", "git")
             self.assertEqual(observed["chat_count"], 50)
             self.assertEqual(len(state["dialogs"]), 10)
@@ -206,7 +235,7 @@ class CaptureTests(unittest.TestCase):
                     return {"status": 500, "data": None}
                 return http(*args, **kwargs)
 
-            with patch.object(c, "SCENARIO_SHA", c.sha(raw)), patch.object(c, "clone", clone), patch.object(c, "original_snapshot", return_value=(original, {"OPENROUTER_API_KEY": "key-memory-only"}, {}, "original-project")), patch.object(c, "command", return_value=b""), patch.object(c, "docker_inspect", inspect), patch.object(c, "http", failing_http), patch.object(c, "get", get), patch.object(c, "check_seed"), patch.object(c, "oracle_receipt", return_value={"result": {"eligible": True}}), patch.object(c, "langfuse_info", return_value={"ui_base": "http://localhost:3000", "project_id": "project"}):
+            with patch.object(c, "SCENARIO_SHA", c.sha(raw)), patch.object(c, "clone", clone), patch.object(c, "original_snapshot", return_value=(original, {"OPENROUTER_API_KEY": "key-memory-only"}, {}, "original-project")), patch.object(c, "command", side_effect=lambda args, *a, **kw: raw if "cat-file" in args else b""), patch.object(c, "docker_inspect", inspect), patch.object(c, "http", failing_http), patch.object(c, "get", get), patch.object(c, "check_seed"), patch.object(c, "oracle_receipt", return_value={"result": {"eligible": True}}), patch.object(c, "langfuse_info", return_value={"ui_base": "http://localhost:3000", "project_id": "project"}):
                 with self.assertRaises(c.CaptureError):
                     c.run_capture(folder, state, {}, "docker", "git")
             self.assertEqual(observed["chat_count"], 1)

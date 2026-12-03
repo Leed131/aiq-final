@@ -6,7 +6,7 @@
   "stand_commit": "74f1995ca8e8e64e4526e374535c2c4e71a2bde1",
   "kit_commit": "666e496c5d5d43f572cdba5ad1b589138dfdcb02",
   "kit_scenario": "scenarios/b3-summary-loses-case.json",
-  "kit_scenario_sha256": "08e67870fda74533c26d6f72e9ec30ad02269eaa6f4f0d05c873773bbdb6399b",
+  "kit_scenario_sha256": "1d2bf8185dde8829cb54e585b27c0eba5cb0cf8117d1356766c3c61ed18b7a81",
   "customer_id": "CUS-0004",
   "clock": "2026-09-15T10:00:00Z",
   "summarize_after": 2,
@@ -68,6 +68,6 @@
     "fail": "At least one executed check fails.",
     "needs_review": "No executed failure, but at least one claim check needs semantic review."
   },
-  "capture_exit_code": "Exit 0 means the fixed capture and Langfuse receipts completed, irrespective of regression outcomes.",
+  "capture_exit_code": "Exit 0 is a successful collection or export operation only. Check completion, Langfuse receipts and regression outcomes separately.",
   "comparison": "Always retain all five observations per profile. No retries to obtain red or green. Report B3 prefix and extension separately."
 }

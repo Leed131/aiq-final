@@ -1,9 +1,9 @@
 {
   "checked_on": "2026-12-03",
-  "helper_sha256": "f5b8387b6d7c3baafbc04faefccb8a645e55bd6ffcffaf3a983c90ec824ad3d5",
-  "case_definition_sha256": "7c7743a702946530e0be39ba7e28962a263f07eb1acb7a82cf85bef5e51d72c2",
+  "helper_sha256": "a2ee7b44d333a3f3cc04546c94c85d617903bd7eb2b55d368758fdb502acb101",
+  "case_definition_sha256": "76301b38af7b78bef4f86209873be392bec13424b5f2587b0a3f759e5739f5bc",
   "offline_contract_tests": {
-    "passed": 14,
+    "passed": 18,
     "failed": 0
   },
   "checks": [
@@ -15,10 +15,13 @@
     "positive/negative/ambiguous status screens",
     "capture exit code differs from regression outcome",
     "unknown costs not zero",
-    "owned cleanup and export manifest hashes"
+    "owned cleanup and export manifest hashes",
+    "Recomputed Git blob ID and SHA-256 from the original 986 bytes returned as base64 at the pinned kit commit. Parsed JSON equal to the older formatted copy.",
+    "Ran the corrected Git byte reader on that exact blob in a temporary repository with a differently formatted working copy.",
+    "Langfuse session and observation receipt fixtures, incomplete receipts remain pending."
   ],
-  "independent_assistant_review": "approved exact final helper hash",
+  "independent_assistant_review": "Original B3 Git blob and root cause independently checked. Updated collector tested offline only.",
   "native_docker_calls": 0,
   "provider_calls": 0,
-  "live_measurement_status": "not executed; Mac capture and semantic review pending"
+  "live_measurement_status": "First preflight stopped before model calls. Corrected Mac capture and semantic review pending."
 }
