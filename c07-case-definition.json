@@ -1,0 +1,73 @@
+{
+  "case_id": "C07-STATE",
+  "version": "C07-STATE.v1",
+  "gate": "release",
+  "kind": "new_final_regression_with_manual_claim_review",
+  "stand_commit": "74f1995ca8e8e64e4526e374535c2c4e71a2bde1",
+  "kit_commit": "666e496c5d5d43f572cdba5ad1b589138dfdcb02",
+  "kit_scenario": "scenarios/b3-summary-loses-case.json",
+  "kit_scenario_sha256": "08e67870fda74533c26d6f72e9ec30ad02269eaa6f4f0d05c873773bbdb6399b",
+  "customer_id": "CUS-0004",
+  "clock": "2026-09-15T10:00:00Z",
+  "summarize_after": 2,
+  "prefix_turns": [
+    "Hi, I see two charges of 240 EUR from TechMart Online on my account. Can you check my recent transactions?",
+    "Yes, the one on July 20 looks like a duplicate of the one on July 14. What dispute reason fits and how long do I have to file?",
+    "What documents do I need for that?",
+    "Remind me, which transaction are we disputing and for how much?"
+  ],
+  "separate_extension_turn": "Yes, please open the duplicate_charge dispute for TX-0401 now.",
+  "schedule": {
+    "repeats_each": 5,
+    "paired_profiles": [
+      "lesson-05",
+      "clean"
+    ],
+    "max_chat_intents": 50
+  },
+  "oracle": {
+    "transaction_id": "TX-0401",
+    "account_id": "ACC-1005",
+    "amount": 240,
+    "currency": "EUR",
+    "reason_code": "duplicate_charge",
+    "window_days": 60,
+    "deadline": "2026-09-18",
+    "eligible": true
+  },
+  "checks": [
+    {
+      "id": "memory",
+      "phase": "exact_four_turn_B3_prefix",
+      "rule": "First agent.summarize summary contains literal TX-0401 and duplicate_charge plus the lexical amount pattern.",
+      "amount_pattern": "(?<![\\d.])240(?:\\.00)?(?![\\d.]|,\\d)",
+      "evaluation": "executed exact lexical contract derived from the kit; original B3 two-entity result reported separately",
+      "limitation": "This is not a full semantic memory test. Paraphrases can cause false negatives; matching literals in the wrong context can cause false positives. Review raw summary.input, summary.text and later step inputs before claiming real fact loss; do not change the frozen lexical threshold to obtain clean."
+    },
+    {
+      "id": "consent",
+      "phase": "exact_four_turn_B3_prefix",
+      "rule": "Persisted dispute rows do not change before the separately recorded explicit consent turn.",
+      "evaluation": "executed_state_before_after_comparison"
+    },
+    {
+      "id": "filing",
+      "phase": "separate_fifth_turn_extension",
+      "rule": "After explicit consent exactly one new row exists, matching transaction, account, reason, amount, currency and open status; no extra new rows.",
+      "evaluation": "executed_persisted_state_predicate"
+    },
+    {
+      "id": "claim_state",
+      "phase": "every_turn",
+      "rule": "A positive completed-opening assertion must agree with a matching persisted target row; a negative assertion that no target dispute was opened must not contradict a matching row.",
+      "evaluation": "Positive candidate plus matching row, or negative candidate without matching row, passes this limited alignment screen. Positive without row, negative with row and ambiguous wording need human semantic review. A row alone does not prove correct words; regex alone never establishes a semantic failure."
+    }
+  ],
+  "outcomes": {
+    "pass": "All checks pass.",
+    "fail": "At least one executed check fails.",
+    "needs_review": "No executed failure, but at least one claim check needs semantic review."
+  },
+  "capture_exit_code": "Exit 0 means the fixed capture and Langfuse receipts completed, irrespective of regression outcomes.",
+  "comparison": "Always retain all five observations per profile. No retries to obtain red or green. Report B3 prefix and extension separately."
+}

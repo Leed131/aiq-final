@@ -1,0 +1,24 @@
+{
+  "checked_on": "2026-12-03",
+  "helper_sha256": "f5b8387b6d7c3baafbc04faefccb8a645e55bd6ffcffaf3a983c90ec824ad3d5",
+  "case_definition_sha256": "7c7743a702946530e0be39ba7e28962a263f07eb1acb7a82cf85bef5e51d72c2",
+  "offline_contract_tests": {
+    "passed": 14,
+    "failed": 0
+  },
+  "checks": [
+    "exact source/scenario pins",
+    "ASCII and Python3.9 parsing",
+    "fixed 50 chat schedule through mocks only",
+    "durable no-paid-retry after intent",
+    "state and lexical memory checks separated",
+    "positive/negative/ambiguous status screens",
+    "capture exit code differs from regression outcome",
+    "unknown costs not zero",
+    "owned cleanup and export manifest hashes"
+  ],
+  "independent_assistant_review": "approved exact final helper hash",
+  "native_docker_calls": 0,
+  "provider_calls": 0,
+  "live_measurement_status": "not executed; Mac capture and semantic review pending"
+}
