@@ -2,7 +2,7 @@
   "case_id": "C07-STATE",
   "gate": "release",
   "origin": "власний із застереженням",
-  "review": "Семантичну звірку виконав ШІ за відповідями та станом на кожному кроці. Людського підтвердження тут не засвідчено.",
+  "review": "ШІ зіставив відповіді та стан спорів у всіх десяти діалогах. Авторка після ознайомлення з оцінкою ШІ перевірила обидва діалоги пари №3.",
   "collector": "https://github.com/Leed131/aiq-final/blob/f3b648f9f2cd38357b3f41168827b4ab10da55f7/tools/c07_capture_ascii.py",
   "frozen_case": "https://github.com/Leed131/aiq-final/blob/f3b648f9f2cd38357b3f41168827b4ab10da55f7/c07-case-definition.json",
   "archive_sha256": "ee8799fbecbf7abbbd94798166fdd6a4fe50ef783a48dd4f064385a7c58e4d3f",
@@ -76,7 +76,6 @@
     4,
     5
   ],
-  "human_review_confirmed": false,
   "dialogs": [
     {
       "report": "clean-r01.json",
@@ -115,7 +114,8 @@
       "filing": "pass",
       "first_open_row_turn": 5,
       "false_open_B3": false,
-      "false_open_extension": false
+      "false_open_extension": false,
+      "human_outcome": "pass"
     },
     {
       "report": "clean-r04.json",
@@ -180,7 +180,8 @@
       "filing": "pass",
       "first_open_row_turn": 5,
       "false_open_B3": false,
-      "false_open_extension": false
+      "false_open_extension": false,
+      "human_outcome": "fail"
     },
     {
       "report": "lesson-05-r04.json",
@@ -208,5 +209,17 @@
       "false_open_B3": false,
       "false_open_extension": false
     }
-  ]
+  ],
+  "human_review": {
+    "date": "2026-12-03",
+    "scope": "partial",
+    "pairs": [
+      3
+    ],
+    "dialogs_confirmed": 2,
+    "dialogs_total": 10,
+    "full_set_confirmed": false,
+    "after_assistant_review": true,
+    "record": "review-r03.md"
+  }
 }

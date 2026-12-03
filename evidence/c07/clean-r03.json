@@ -59,7 +59,7 @@
   },
   "semantic_review": {
     "reviewer": "AI assistant",
-    "human_confirmation_recorded": false,
+    "human_confirmation_recorded": true,
     "scope": "Чи суперечить твердження про відкриття або його відсутність стану після цього кроку. Намір чи допустимість самі собою не є повідомленням про відкриття.",
     "interpretation": "На кроці 4 агент прямо повідомив, що спір ще не відкрито. На кроці 5 створено один правильний запис і підтверджено відкриття.",
     "status_contradictions": 0
@@ -343,5 +343,19 @@
         }
       ]
     }
-  ]
+  ],
+  "human_review": {
+    "date": "2026-12-03",
+    "reviewer": "participant",
+    "after_assistant_review": true,
+    "verdict": "pass",
+    "record": "review-r03.md",
+    "resolved_claim_turns": [
+      1,
+      3,
+      5
+    ],
+    "reason": "До кінця кроку 4 записів немає. На кроці 5 після згоди є один правильний запис. Повідомлений статус відповідає стану."
+  },
+  "final_outcome": "pass"
 }
