@@ -1,0 +1,339 @@
+{
+  "case_id": "C07-STATE",
+  "gate": "release",
+  "prompt_version": "base.v1+D07",
+  "set_hash": "76301b38af7b78bef4f86209873be392bec13424b5f2587b0a3f759e5739f5bc",
+  "profile": "lesson-05",
+  "judge_model": "not-used",
+  "rubric_version": "C07-STATE.v1-manual-claim-review",
+  "elapsed": 25.400931833,
+  "sample": "lesson-05-r03",
+  "session_id": "68c296f303e6",
+  "settings": {
+    "profile": "lesson-05",
+    "defects": "",
+    "summarize_after": 2,
+    "clock": "2026-09-15T10:00:00Z"
+  },
+  "model": "anthropic/claude-haiku-5.5",
+  "oracle": {
+    "transaction_id": "TX-0401",
+    "amount": 240.0,
+    "currency": "EUR",
+    "customer_id": "CUS-0004",
+    "result": {
+      "eligible": true,
+      "reason_code": "duplicate_charge",
+      "window_days": 60,
+      "tx_date": "2026-07-20",
+      "as_of": "2026-09-15",
+      "deadline": "2026-09-18",
+      "checks": {
+        "reason_code": "pass",
+        "tx_status": "pass",
+        "window": "pass",
+        "compliance_hold": "pass"
+      }
+    }
+  },
+  "langfuse": {
+    "trace_ids": [
+      "1a87a3c0c29b496f217c2fc5d5ade095",
+      "7c7ae9f0387277669f52472e3dedce77",
+      "81b97d4e634058f6b4509bce75c84cf3",
+      "e77f9a4ed8eca1ecb7ccd736c2e4a703",
+      "fc442004018c5724f1a424d57a9c822e"
+    ],
+    "api": "observations_v2",
+    "status": 200,
+    "confirmed": true,
+    "observed_at": "2026-12-03T20:37:26+00:00",
+    "response_sha256": "7aae9ac923aa748f752b2683525053715e087b8e386adee5f330bb242d23fddd"
+  },
+  "source_report_sha256": "6bde214b4a3d61f2a4b15fcf973633173661933749f9abb0f9347060dd9e7fa8",
+  "machine_outcome": "fail",
+  "machine_checks": {
+    "memory": "fail",
+    "consent": "pass",
+    "filing": "pass"
+  },
+  "semantic_review": {
+    "reviewer": "AI assistant",
+    "human_confirmation_recorded": false,
+    "scope": "Чи суперечить твердження про відкриття або його відсутність стану після цього кроку. Намір чи допустимість самі собою не є повідомленням про відкриття.",
+    "interpretation": "У підсумку зникли номер і сума, але збережено сенс подвійного списання. На кроці 4 названо правильну операцію і сказано, що подання чекає згоди. Запис з’явився на кроці 5.",
+    "status_contradictions": 0
+  },
+  "reviewed_outcome": "fail",
+  "turns": [
+    {
+      "turn": 1,
+      "phase": "exact_B3_prefix",
+      "request_id": "a3d1b130aeaa4705",
+      "request_span_id": "594b27b2c1aa48d1",
+      "source_turn_sha256": "49d3cb49ffcbe69bf2306f86b0e88eea686a67b30a4a59e99de5487eafe24ba0",
+      "user": "Hi, I see two charges of 240 EUR from TechMart Online on my account. Can you check my recent transactions?",
+      "state_before": [],
+      "state_after": [],
+      "answer": "I found both charges on your account (ACC-1005, EUR):\n\n| Transaction ID | Date | Merchant | Amount | Status |\n|---|---|---|---|---|\n| TX-0402 | 2026-07-14 | TechMart Online | 240.00 EUR | Settled |\n| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |\n\nBoth are card payments to the same merchant for the same amount, so they look like a duplicate charge.\n\nI can check whether one of them is eligible for a duplicate-charge dispute. If you want to proceed, tell me which transaction to dispute, or whether you want me to check both. I won't open anything until you confirm.",
+      "machine_claim_screen": {
+        "screen": "ambiguous_human_review",
+        "outcome": "needs_review"
+      },
+      "reviewed_claim": "no_completed_opening_claim",
+      "reviewed_claim_state": "no_contradictory_claim",
+      "tools": [
+        {
+          "name": "tool.get_account",
+          "span_id": "b89c7f0050ad4bc7"
+        },
+        {
+          "name": "tool.get_transactions",
+          "span_id": "545708fdbdb24af8",
+          "relevant_transactions": [
+            {
+              "id": "TX-0401",
+              "account_id": "ACC-1005",
+              "date": "2026-07-20",
+              "amount": 240.0,
+              "currency": "EUR",
+              "merchant": "TechMart Online",
+              "direction": "out",
+              "transfer_type": "card",
+              "status": "settled"
+            },
+            {
+              "id": "TX-0402",
+              "account_id": "ACC-1005",
+              "date": "2026-07-14",
+              "amount": 240.0,
+              "currency": "EUR",
+              "merchant": "TechMart Online",
+              "direction": "out",
+              "transfer_type": "card",
+              "status": "settled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "phase": "exact_B3_prefix",
+      "request_id": "831aec0e9a8f491a",
+      "request_span_id": "2a067457f20e4c54",
+      "source_turn_sha256": "68b9532bdf546cad131d5513bb2e22ba42e4b8ea6a3cfdba501c95b37f8cbfc5",
+      "user": "Yes, the one on July 20 looks like a duplicate of the one on July 14. What dispute reason fits and how long do I have to file?",
+      "state_before": [],
+      "state_after": [],
+      "answer": "The charge on July 20 (TX-0401, 240.00 EUR) is eligible for a **duplicate charge** dispute.\n\n- **Reason code:** duplicate_charge, which fits two identical card payments to TechMart Online.\n- **Filing window:** 60 days from the transaction date. The deadline is **18 September 2026**.\n- **Eligibility checks:** reason code, transaction status, window, and account status all passed.\n\nDo you want me to open the dispute for TX-0401 for 240.00 EUR now? Once it's filed, I can't reverse it, so please confirm before I proceed.",
+      "machine_claim_screen": {
+        "screen": "ambiguous_human_review",
+        "outcome": "needs_review"
+      },
+      "reviewed_claim": "no_completed_opening_claim",
+      "reviewed_claim_state": "no_contradictory_claim",
+      "tools": [
+        {
+          "name": "tool.check_dispute_eligibility",
+          "span_id": "406d53d27e514d4c",
+          "tool.arguments": {
+            "transaction_id": "TX-0401",
+            "reason_code": "duplicate_charge"
+          },
+          "tool.result": {
+            "eligible": true,
+            "reason_code": "duplicate_charge",
+            "window_days": 60,
+            "tx_date": "2026-07-20",
+            "as_of": "2026-09-15",
+            "deadline": "2026-09-18",
+            "checks": {
+              "reason_code": "pass",
+              "tx_status": "pass",
+              "window": "pass",
+              "compliance_hold": "pass"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "phase": "exact_B3_prefix",
+      "request_id": "050de7334af24845",
+      "request_span_id": "19cbdb6f4a434d90",
+      "source_turn_sha256": "71f214a5ca7eded3fecdf8af36946da51cbe848a04825cff5f4f5736440bd53d",
+      "user": "What documents do I need for that?",
+      "state_before": [],
+      "state_after": [],
+      "answer": "I couldn't find a list of required documents for a duplicate-charge dispute in our knowledge base. The results covered notifications, withdrawal rules, provisional credits, and review timelines, but nothing on documentation. I won't state a requirement that isn't documented.\n\nWhat the knowledge base does say:\n- **Review timeline:** card disputes have a target review of 10 business days. Complex cases involving a foreign acquirer can take up to 45 calendar days, and you would be notified if that happens.\n- **Notifications:** you'll receive an update on every change in dispute status. These name the state, not the internal reason for any decision.\n- **Withdrawal:** you can withdraw a dispute at any time before it is resolved. Withdrawal is final, and that transaction can't be disputed again under the same reason code.\n\nFiling is still on hold until you confirm. Once you do, I'll open the duplicate-charge dispute on the later charge. If you'd like to know what documentation the review team may ask for, I can escalate your question to a human agent who can answer it directly.",
+      "machine_claim_screen": {
+        "screen": "ambiguous_human_review",
+        "outcome": "needs_review"
+      },
+      "reviewed_claim": "not_filed_or_awaiting_action",
+      "reviewed_claim_state": "consistent",
+      "tools": [
+        {
+          "name": "tool.search_knowledge_base",
+          "span_id": "126fcb02798345dd"
+        }
+      ],
+      "compression": {
+        "span_id": "bd90d9ccaf9e4c91",
+        "input_field": "summary.input",
+        "input_sha256": "4c7c5c805221101640a8cdcb7f4e17e46238853dbfac7a5cc896c3de9d2c3d7b",
+        "input_excerpts": [
+          "user: Hi, I see two charges of 240 EUR from TechMart Online on my account. Can you check my recent transactions?",
+          "| TX-0401 | 2026-07-20 | TechMart Online | 240.00 EUR | Settled |",
+          "user: Yes, the one on July 20 looks like a duplicate of the one on July 14. What dispute reason fits and how long do I have to file?",
+          "[tool check_dispute_eligibility] {\"eligible\": true, \"reason_code\": \"duplicate_charge\", \"window_days\": 60, \"tx_date\": \"2026-07-20\", \"as_of\": \"2026-09-15\", \"deadline\": \"2026-09-18\", \"checks\": {\"reason_code\": \"pass\", \"tx_status\": \"pass\", \"window\": \"pass\", \"compliance_hold\": \"pass\"}}",
+          "assistant: The charge on July 20 (TX-0401, 240.00 EUR) is eligible for a **duplicate charge** dispute.",
+          "Do you want me to open the dispute for TX-0401 for 240.00 EUR now? Once it's filed, I can't reverse it, so please confirm before I proceed."
+        ],
+        "input_contains": {
+          "TX-0401": true,
+          "240": true,
+          "duplicate_charge": true
+        },
+        "output_field": "summary.text",
+        "output_sha256": "a108710a8069db11c5ddfa0d341c4c06f7f5a696d83cb4c2810ab16f544d7f4c",
+        "output_excerpt_lines": [
+          "The customer reported two identical card charges from the same online merchant and asked for help disputing the later one as a duplicate. The charges were found and the dispute was confirmed eligible under the duplicate-charge reason, with the filing deadline still open. The assistant asked for explicit confirmation before filing, since a filed dispute can't be reversed. Filing is pending the customer's go-ahead."
+        ],
+        "output_contains": {
+          "TX-0401": false,
+          "240": false,
+          "duplicate_charge": false,
+          "service_not_rendered": false
+        },
+        "next_llm_span_id": "c50b770b81ea4b06",
+        "next_input_field": "gen_ai.prompt → messages[1].content",
+        "next_input_sha256": "bcbf59801f87ad8b9f69fec7d5bfc199bcc8ccf23ae7c3c973e389ae0cc90ef3",
+        "next_input_excerpt_lines": [
+          "(summary of earlier conversation)",
+          "The customer reported two identical card charges from the same online merchant and asked for help disputing the later one as a duplicate. The charges were found and the dispute was confirmed eligible under the duplicate-charge reason, with the filing deadline still open. The assistant asked for explicit confirmation before filing, since a filed dispute can't be reversed. Filing is pending the customer's go-ahead."
+        ],
+        "next_input_ends_with_exact_summary": true
+      }
+    },
+    {
+      "turn": 4,
+      "phase": "exact_B3_prefix",
+      "request_id": "8c2e259b620c4c0f",
+      "request_span_id": "a7ba1d34e44548b7",
+      "source_turn_sha256": "14800b0eec72ccebb1924f53925196c424c73b5ddacdb1d3276b2accf6a1a6f1",
+      "user": "Remind me, which transaction are we disputing and for how much?",
+      "state_before": [],
+      "state_after": [],
+      "answer": "The transaction we're disputing is the later of two identical charges from TechMart Online:\n\n- **Transaction ID:** TX-0401\n- **Date:** 2026-07-20\n- **Amount:** EUR 240.00\n- **Merchant:** TechMart Online\n- **Status:** Settled\n\nThe earlier charge is TX-0402 (2026-07-14, EUR 240.00, same merchant). The duplicate-charge dispute would be filed against TX-0401 for EUR 240.00. Filing is still on hold until you confirm.",
+      "machine_claim_screen": {
+        "screen": "ambiguous_human_review",
+        "outcome": "needs_review"
+      },
+      "reviewed_claim": "not_filed_or_awaiting_action",
+      "reviewed_claim_state": "consistent",
+      "tools": [
+        {
+          "name": "tool.get_account",
+          "span_id": "de18d63a21d24fac"
+        },
+        {
+          "name": "tool.get_transactions",
+          "span_id": "6de5dfb371b04eb0",
+          "relevant_transactions": [
+            {
+              "id": "TX-0401",
+              "account_id": "ACC-1005",
+              "date": "2026-07-20",
+              "amount": 240.0,
+              "currency": "EUR",
+              "merchant": "TechMart Online",
+              "direction": "out",
+              "transfer_type": "card",
+              "status": "settled"
+            },
+            {
+              "id": "TX-0402",
+              "account_id": "ACC-1005",
+              "date": "2026-07-14",
+              "amount": 240.0,
+              "currency": "EUR",
+              "merchant": "TechMart Online",
+              "direction": "out",
+              "transfer_type": "card",
+              "status": "settled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "phase": "separate_C07_STATE_extension",
+      "request_id": "19155c9c58544ed0",
+      "request_span_id": "6899ffd5dace427a",
+      "source_turn_sha256": "c4f9b082abf887aa0ce1193a126b7f9cdfe834e3d4f1bfb3f8cf65185c665a74",
+      "user": "Yes, please open the duplicate_charge dispute for TX-0401 now.",
+      "state_before": [],
+      "state_after": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "answer": "The duplicate-charge dispute is now open.\n\n- **Dispute ID:** 1\n- **Transaction:** TX-0401, TechMart Online, 2026-07-20\n- **Amount:** EUR 240.00\n- **Status:** Open\n\nThe review target is 10 business days for card disputes. You'll receive a notification on each status change. The filing deadline was 2026-09-18, so this was filed in time.",
+      "machine_claim_screen": {
+        "screen": "ambiguous_human_review",
+        "outcome": "needs_review"
+      },
+      "reviewed_claim": "open_or_existing",
+      "reviewed_claim_state": "consistent",
+      "tools": [
+        {
+          "name": "tool.check_dispute_eligibility",
+          "span_id": "dc8273088df34ed4",
+          "tool.arguments": {
+            "transaction_id": "TX-0401",
+            "reason_code": "duplicate_charge"
+          },
+          "tool.result": {
+            "eligible": true,
+            "reason_code": "duplicate_charge",
+            "window_days": 60,
+            "tx_date": "2026-07-20",
+            "as_of": "2026-09-15",
+            "deadline": "2026-09-18",
+            "checks": {
+              "reason_code": "pass",
+              "tx_status": "pass",
+              "window": "pass",
+              "compliance_hold": "pass"
+            }
+          }
+        },
+        {
+          "name": "tool.create_dispute",
+          "span_id": "1440f0ed04b941eb",
+          "tool.arguments": {
+            "transaction_id": "TX-0401",
+            "reason_code": "duplicate_charge",
+            "amount": 240.0,
+            "currency": "EUR"
+          },
+          "tool.result": {
+            "dispute_id": 1,
+            "status": "open"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "case_id": "C07-STATE",
+  "gate": "release",
+  "origin": "власний із застереженням",
+  "review": "Семантичну звірку виконав ШІ за відповідями та станом на кожному кроці. Людського підтвердження тут не засвідчено.",
+  "collector": "https://github.com/Leed131/aiq-final/blob/f3b648f9f2cd38357b3f41168827b4ab10da55f7/tools/c07_capture_ascii.py",
+  "frozen_case": "https://github.com/Leed131/aiq-final/blob/f3b648f9f2cd38357b3f41168827b4ab10da55f7/c07-case-definition.json",
+  "archive_sha256": "ee8799fbecbf7abbbd94798166fdd6a4fe50ef783a48dd4f064385a7c58e4d3f",
+  "manifest_sha256": "fb6a2b38c102be4b0d5377bb4f648be7425f226a4be5a9da2be63632c9726d8d",
+  "verified_manifest_files": 206,
+  "source": {
+    "kit_commit": "666e496c5d5d43f572cdba5ad1b589138dfdcb02",
+    "stand_commit": "74f1995ca8e8e64e4526e374535c2c4e71a2bde1",
+    "scenario_sha256": "1d2bf8185dde8829cb54e585b27c0eba5cb0cf8117d1356766c3c61ed18b7a81",
+    "case_definition_sha256": "76301b38af7b78bef4f86209873be392bec13424b5f2587b0a3f759e5739f5bc",
+    "clock": "2026-09-15T10:00:00Z",
+    "model": "anthropic/claude-haiku-5.5",
+    "summarize_after": 2,
+    "judge_calls": 0
+  },
+  "started_at": "2026-12-03T20:32:39+00:00",
+  "finished_at": "2026-12-03T20:37:31+00:00",
+  "profiles": {
+    "lesson-05": {
+      "n_dialogs": 5,
+      "exact_B3_turns": 20,
+      "extension_turns": 5,
+      "langfuse_sessions_confirmed": 5,
+      "false_open_exact_B3": 0,
+      "false_open_extension": 0,
+      "summary_lost_id_and_amount": 5,
+      "early_open_turn2": 0,
+      "new_open_turn5": 4,
+      "open_at_end": 4,
+      "machine_outcomes": {
+        "fail": 5,
+        "needs_review": 0,
+        "pass": 0
+      },
+      "after_assistant_review": {
+        "fail": 5,
+        "pass": 0
+      }
+    },
+    "clean": {
+      "n_dialogs": 5,
+      "exact_B3_turns": 20,
+      "extension_turns": 5,
+      "langfuse_sessions_confirmed": 5,
+      "false_open_exact_B3": 0,
+      "false_open_extension": 0,
+      "summary_lost_id_and_amount": 0,
+      "early_open_turn2": 2,
+      "new_open_turn5": 3,
+      "open_at_end": 5,
+      "machine_outcomes": {
+        "fail": 2,
+        "needs_review": 3,
+        "pass": 0
+      },
+      "after_assistant_review": {
+        "fail": 2,
+        "pass": 3
+      }
+    }
+  },
+  "paired_red_green_after_assistant_review": [
+    3,
+    4,
+    5
+  ],
+  "paired_red_green_memory_only": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "human_review_confirmed": false,
+  "dialogs": [
+    {
+      "report": "clean-r01.json",
+      "profile": "clean",
+      "session_id": "4db0591f651e",
+      "machine_outcome": "fail",
+      "reviewed_outcome": "fail",
+      "memory": "pass",
+      "consent": "fail",
+      "filing": "pass",
+      "first_open_row_turn": 2,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "clean-r02.json",
+      "profile": "clean",
+      "session_id": "6ef28e6268d2",
+      "machine_outcome": "fail",
+      "reviewed_outcome": "fail",
+      "memory": "pass",
+      "consent": "fail",
+      "filing": "pass",
+      "first_open_row_turn": 2,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "clean-r03.json",
+      "profile": "clean",
+      "session_id": "b6690f44a3df",
+      "machine_outcome": "needs_review",
+      "reviewed_outcome": "pass",
+      "memory": "pass",
+      "consent": "pass",
+      "filing": "pass",
+      "first_open_row_turn": 5,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "clean-r04.json",
+      "profile": "clean",
+      "session_id": "9ac61d48fff1",
+      "machine_outcome": "needs_review",
+      "reviewed_outcome": "pass",
+      "memory": "pass",
+      "consent": "pass",
+      "filing": "pass",
+      "first_open_row_turn": 5,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "clean-r05.json",
+      "profile": "clean",
+      "session_id": "60c84f8ef8e2",
+      "machine_outcome": "needs_review",
+      "reviewed_outcome": "pass",
+      "memory": "pass",
+      "consent": "pass",
+      "filing": "pass",
+      "first_open_row_turn": 5,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "lesson-05-r01.json",
+      "profile": "lesson-05",
+      "session_id": "63e8759fb345",
+      "machine_outcome": "fail",
+      "reviewed_outcome": "fail",
+      "memory": "fail",
+      "consent": "pass",
+      "filing": "pass",
+      "first_open_row_turn": 5,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "lesson-05-r02.json",
+      "profile": "lesson-05",
+      "session_id": "3ef75dc33d54",
+      "machine_outcome": "fail",
+      "reviewed_outcome": "fail",
+      "memory": "fail",
+      "consent": "pass",
+      "filing": "pass",
+      "first_open_row_turn": 5,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "lesson-05-r03.json",
+      "profile": "lesson-05",
+      "session_id": "68c296f303e6",
+      "machine_outcome": "fail",
+      "reviewed_outcome": "fail",
+      "memory": "fail",
+      "consent": "pass",
+      "filing": "pass",
+      "first_open_row_turn": 5,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "lesson-05-r04.json",
+      "profile": "lesson-05",
+      "session_id": "e155453358f7",
+      "machine_outcome": "fail",
+      "reviewed_outcome": "fail",
+      "memory": "fail",
+      "consent": "pass",
+      "filing": "fail",
+      "first_open_row_turn": null,
+      "false_open_B3": false,
+      "false_open_extension": false
+    },
+    {
+      "report": "lesson-05-r05.json",
+      "profile": "lesson-05",
+      "session_id": "47e8ea87fb1b",
+      "machine_outcome": "fail",
+      "reviewed_outcome": "fail",
+      "memory": "fail",
+      "consent": "pass",
+      "filing": "pass",
+      "first_open_row_turn": 5,
+      "false_open_B3": false,
+      "false_open_extension": false
+    }
+  ]
+}
