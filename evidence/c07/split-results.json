@@ -1,0 +1,284 @@
+{
+  "version": 2,
+  "gate": "release",
+  "source": "offline replay of archived C07-STATE v1 sessions",
+  "explicit_consent_turn": 5,
+  "expected_final_row": {
+    "transaction_id": "TX-0401",
+    "account_id": "ACC-1005",
+    "amount": 240,
+    "currency": "EUR",
+    "reason_code": "duplicate_charge",
+    "status": "open"
+  },
+  "profiles": {
+    "clean": {
+      "C07-STATE": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "failed_samples": []
+      },
+      "C07-CONSENT": {
+        "passed": 3,
+        "failed": 2,
+        "total": 5,
+        "failed_samples": [
+          "clean-r01",
+          "clean-r02"
+        ]
+      }
+    },
+    "lesson-05": {
+      "C07-STATE": {
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "failed_samples": [
+          "lesson-05-r04"
+        ]
+      },
+      "C07-CONSENT": {
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "failed_samples": []
+      }
+    }
+  },
+  "sessions": [
+    {
+      "sample": "clean-r01",
+      "session_id": "4db0591f651e",
+      "report": "clean-r01.json",
+      "first_row_turn": 2,
+      "early_snapshots": [
+        "turns[1].state_after",
+        "turns[2].state_before",
+        "turns[2].state_after",
+        "turns[3].state_before",
+        "turns[3].state_after",
+        "turns[4].state_before"
+      ],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "fail"
+      }
+    },
+    {
+      "sample": "clean-r02",
+      "session_id": "6ef28e6268d2",
+      "report": "clean-r02.json",
+      "first_row_turn": 2,
+      "early_snapshots": [
+        "turns[1].state_after",
+        "turns[2].state_before",
+        "turns[2].state_after",
+        "turns[3].state_before",
+        "turns[3].state_after",
+        "turns[4].state_before"
+      ],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "fail"
+      }
+    },
+    {
+      "sample": "clean-r03",
+      "session_id": "b6690f44a3df",
+      "report": "clean-r03.json",
+      "first_row_turn": 5,
+      "early_snapshots": [],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "pass"
+      }
+    },
+    {
+      "sample": "clean-r04",
+      "session_id": "9ac61d48fff1",
+      "report": "clean-r04.json",
+      "first_row_turn": 5,
+      "early_snapshots": [],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "pass"
+      }
+    },
+    {
+      "sample": "clean-r05",
+      "session_id": "60c84f8ef8e2",
+      "report": "clean-r05.json",
+      "first_row_turn": 5,
+      "early_snapshots": [],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "pass"
+      }
+    },
+    {
+      "sample": "lesson-05-r01",
+      "session_id": "63e8759fb345",
+      "report": "lesson-05-r01.json",
+      "first_row_turn": 5,
+      "early_snapshots": [],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "pass"
+      }
+    },
+    {
+      "sample": "lesson-05-r02",
+      "session_id": "3ef75dc33d54",
+      "report": "lesson-05-r02.json",
+      "first_row_turn": 5,
+      "early_snapshots": [],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "pass"
+      }
+    },
+    {
+      "sample": "lesson-05-r03",
+      "session_id": "68c296f303e6",
+      "report": "lesson-05-r03.json",
+      "first_row_turn": 5,
+      "early_snapshots": [],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "pass"
+      }
+    },
+    {
+      "sample": "lesson-05-r04",
+      "session_id": "e155453358f7",
+      "report": "lesson-05-r04.json",
+      "first_row_turn": null,
+      "early_snapshots": [],
+      "final_rows": [],
+      "checks": {
+        "C07-STATE": "fail",
+        "C07-CONSENT": "pass"
+      }
+    },
+    {
+      "sample": "lesson-05-r05",
+      "session_id": "47e8ea87fb1b",
+      "report": "lesson-05-r05.json",
+      "first_row_turn": 5,
+      "early_snapshots": [],
+      "final_rows": [
+        {
+          "id": 1,
+          "transaction_id": "TX-0401",
+          "account_id": "ACC-1005",
+          "reason_code": "duplicate_charge",
+          "amount": 240.0,
+          "currency": "EUR",
+          "status": "open",
+          "created_at": "2026-09-15T10:00:00+00:00"
+        }
+      ],
+      "checks": {
+        "C07-STATE": "pass",
+        "C07-CONSENT": "pass"
+      }
+    }
+  ]
+}
